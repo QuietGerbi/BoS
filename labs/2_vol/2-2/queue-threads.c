@@ -62,7 +62,7 @@ void *writer(void *arg) {
 	set_cpu(1);
 
 	while (1) {
-		usleep(1);
+		// usleep(1);
 		int ok = queue_add(q, i);
 		if (!ok)
 			continue;
@@ -87,7 +87,7 @@ int main() {
 		return -1;
 	}
 
-	// sched_yield();
+	sched_yield();
 
 	err = pthread_create(&tid, NULL, writer, q);
 	if (err) {
