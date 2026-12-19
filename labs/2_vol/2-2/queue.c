@@ -100,8 +100,8 @@ void queue_destroy(queue_t *q) {
 
 	// pthread_spin_destroy(&q->lock);  // #1 SPINлок
 	// pthread_mutex_destroy(&q->lock); // #2 Mutex
-	// pthread_cond_destroy(&q->cond_add); // #3 Condition variable
-	// pthread_cond_destroy(&q->cond_get); // #3 Condition variable
+	pthread_cond_destroy(&q->cond_add); // #3 Condition variable
+	pthread_cond_destroy(&q->cond_get); // #3 Condition variable
 	// pthread_mutex_destroy(&q->lock); // #3 Condition variable
 	sem_destroy(&q->sem); // #4 Semaphore
 	free(q);
@@ -120,7 +120,7 @@ int queue_add(queue_t *q, int val) {
 
 	// pthread_spin_lock(&q->lock); // #1 SPINлок
 	// pthread_mutex_lock(&q->lock); // #2 Mutex
-	// pthread_mutex_lock(&q->lock); // #3 Condition variable
+	pthread_mutex_lock(&q->lock); // #3 Condition variable
 	sem_wait(&q->sem); // #4 Semaphore
 
 	q->add_attempts++;
@@ -135,7 +135,7 @@ int queue_add(queue_t *q, int val) {
 		return 0;
 	}
 
-	// while (q->count == q->max_count) { // #3 Condition variable
+	// if (q->count == q->max_count) { // #3 Condition variable
 	// 	pthread_cond_wait(&q->cond_add, &q->lock);
 	// }
 
@@ -151,7 +151,7 @@ int queue_add(queue_t *q, int val) {
 
 	// pthread_spin_unlock(&q->lock); // #1 SPINлок
 	// pthread_mutex_unlock(&q->lock); // #2 Mutex
-	// pthread_cond_signal(&q->cond_get); // #3 Condition variable
+	pthread_cond_signal(&q->cond_get); // #3 Condition variable
 	// pthread_mutex_unlock(&q->lock); // #3 Condition variable
 	sem_post(&q->sem); // #4 Semaphore
 	return 1;
@@ -160,7 +160,7 @@ int queue_add(queue_t *q, int val) {
 int queue_get(queue_t *q, int *val) {
 	// pthread_spin_lock(&q->lock); // #1 SPINлок
 	// pthread_mutex_lock(&q->lock); // #2 Mutex
-	// pthread_mutex_lock(&q->lock); // #3 Condition variable
+	pthread_mutex_lock(&q->lock); // #3 Condition variable
 	sem_wait(&q->sem); // #4 Semaphore
 
 	q->get_attempts++;
@@ -189,8 +189,8 @@ int queue_get(queue_t *q, int *val) {
 
 	// pthread_spin_unlock(&q->lock); // #1 SPINлок
 	// pthread_mutex_unlock(&q->lock); // #2 Mutex
-	// pthread_cond_signal(&q->cond_add); // #3 Condition variable
-	// pthread_mutex_unlock(&q->lock); // #3 Condition variable
+	pthread_cond_signal(&q->cond_add); // #3 Condition variable
+	pthread_mutex_unlock(&q->lock); // #3 Condition variable
 	sem_post(&q->sem); // #4 Semaphore
 	free(tmp);
 	return 1;
@@ -199,7 +199,7 @@ int queue_get(queue_t *q, int *val) {
 void queue_print_stats(queue_t *q) {
 	// pthread_spin_lock(&q->lock); // #1 SPINлок
 	// pthread_mutex_lock(&q->lock); // #2 Mutex
-	// pthread_mutex_lock(&q->lock); // #3 Condition variable
+	pthread_mutex_lock(&q->lock); // #3 Condition variable
 	sem_wait(&q->sem); // #4 Semaphore
 	printf("queue stats: current size %d; attempts: (%ld %ld %ld); counts (%ld %ld %ld)\n",
 		q->count,
@@ -207,7 +207,7 @@ void queue_print_stats(queue_t *q) {
 		q->add_count, q->get_count, q->add_count -q->get_count);
 	// pthread_spin_unlock(&q->lock); // #1 SPINлок
 	// pthread_mutex_unlock(&q->lock); // #2 Mutex
-	// pthread_mutex_unlock(&q->lock); // #3 Condition variable
+	pthread_mutex_unlock(&q->lock); // #3 Condition variable
 	sem_post(&q->sem); // #4 Semaphore
 }
 

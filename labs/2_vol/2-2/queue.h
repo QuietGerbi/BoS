@@ -21,9 +21,9 @@ typedef struct _Queue {
 
 	pthread_t qmonitor_tid;
 	// pthread_spinlock_t lock; 
-	// pthread_mutex_t lock;
-	// pthread_cond_t cond_add;
-	// pthread_cond_t cond_get;
+	pthread_mutex_t lock;
+	pthread_cond_t cond_add;
+	pthread_cond_t cond_get;
 	sem_t sem;
 	int count;
 	int max_count;

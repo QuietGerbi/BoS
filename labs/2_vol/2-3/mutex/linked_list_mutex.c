@@ -31,7 +31,7 @@ Storage *storage_init(int n)
             abort();
         }
 
-       int len = rand() % 99;
+        int len = rand() % 99;
         memset(new_node->value, 'a', len);
         new_node->value[len] = '\0';
         new_node->next = s->first;
