@@ -80,6 +80,7 @@ void run_server(void)
     int server_sock = create_server(TARGET_PORT);
     if (server_sock == -1) 
     {
+        perror("error creating server");
         return;
     }
 
@@ -182,11 +183,13 @@ int create_connection(char *host, char *port)
         sock = socket(p->ai_family, p->ai_socktype, p->ai_protocol);
         if (sock == -1) 
         {
+            perror("error creating remote socket");
             continue;
         }
 
         if (connect(sock, p->ai_addr, p->ai_addrlen) == 0) 
         {
+            perror("error connecting to remote socket");
             break;
         }
 
