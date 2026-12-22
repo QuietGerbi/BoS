@@ -1,4 +1,4 @@
-#define TARGET_PORT 8080
+#define TARGET_PORT 80
 #define MAX_HEADER_SIZE 16384
 #define BUFFER_SIZE 8192
 #define BACKLOG 128
