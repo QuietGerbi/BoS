@@ -1,8 +1,7 @@
-#include "constants.h"
-#include <stdio.h>
+#include "proxy.h"
 
 int main()
 {
-    printf("%d\n", LOCAl_PORT);
+    run_server();
     return 0;
 }
