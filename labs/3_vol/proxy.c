@@ -336,13 +336,15 @@ int forward_header(int remote_sock, const http_request_t *request)
     char header_buffer[BUFFER_SIZE];
     int ipv6 = strchr(request->host, ':') != NULL;
 
+    int def = strcmp(request->port, "80") == 0;
+
     int len = snprintf(header_buffer, sizeof(header_buffer),
-                       "GET %s HTTP/1.0\r\n"
-                       "Host: %s%s%s:%s\r\n"
-                       "Connection: close\r\n\r\n",
-                       request->path,
-                       ipv6 ? "[" : "", request->host, ipv6 ? "]" : "",
-                       request->port);
+                    "GET %s HTTP/1.0\r\n"
+                    "Host: %s%s%s%s%s\r\n"
+                    "Connection: close\r\n\r\n",
+                    request->path,
+                    ipv6 ? "[" : "", request->host, ipv6 ? "]" : "",
+                    def ? "" : ":", def ? "" : request->port);
 
     if (len < 0 || (size_t)len >= sizeof(header_buffer)) 
     {
