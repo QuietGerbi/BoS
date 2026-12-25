@@ -44,7 +44,7 @@ int create_server(int port)
 
     server_addr.sin_family = AF_INET;
     server_addr.sin_port = htons(port);
-    server_addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    server_addr.sin_addr.s_addr = INADDR_ANY;
 
     if (bind(server_sock, (struct sockaddr *)&server_addr, sizeof(server_addr)) == -1) 
     {
@@ -80,7 +80,6 @@ void run_server(void)
     int server_sock = create_server(TARGET_PORT);
     if (server_sock == -1) 
     {
-        perror("error creating server");
         return;
     }
 
@@ -138,7 +137,9 @@ void handle_client(int client_sock, struct sockaddr_in client_addr)
 
     if (read_header(client_sock, header_buffer, sizeof(header_buffer)) == -1)
     {
-        perror("read_header");
+        if (errno != EPROTO && errno != ECONNRESET) {
+            perror("read_header");
+        }
         return;
     }
 
@@ -189,7 +190,6 @@ int create_connection(char *host, char *port)
 
         if (connect(sock, p->ai_addr, p->ai_addrlen) == 0) 
         {
-            perror("error connecting to remote socket");
             break;
         }
 
@@ -249,7 +249,7 @@ int parse_request(char *header, http_request_t *request)
     *end = '\0';
 
     char *url = header + 4;
-    char *space = strchr(url, ' ');
+    char *space = strchr(url, ' '); // Ищет первое вхождение символа ' ' в url
     if (!space || strcmp(space, " HTTP/1.0") != 0 ||
         strncasecmp(url, "http://", 7) != 0) {
         return -1;
@@ -257,9 +257,9 @@ int parse_request(char *header, http_request_t *request)
     *space = '\0';
 
     char *host = url + 7;
-    char *path = host + strcspn(host, "/?");
+    char *path = host + strcspn(host, "/?"); // Возвращает количество символов до первого '/' или '?'
     const char *prefix = (*path == '/') ? "" : "/";
-    if (strpbrk(host, "\r\n\t#\\") || strlen(path) + strlen(prefix) >= sizeof(request->path)) 
+    if (strpbrk(host, "\r\n\t#\\") || strlen(path) + strlen(prefix) >= sizeof(request->path))  // strpbrk — ищет первое вхождение любого символа из указанного набора
     {
         return -1;
     }
@@ -355,7 +355,7 @@ int forward_header(int remote_sock, const http_request_t *request)
     return send_all(remote_sock, header_buffer, (size_t)len);
 }
 
-static int receive_blocks(int fd, cache_entry_t *entry)
+int receive_blocks(int fd, cache_entry_t *entry)
 {
     while (1) {
         block_t *block = malloc(sizeof(*block));
@@ -364,9 +364,11 @@ static int receive_blocks(int fd, cache_entry_t *entry)
         }
 
         ssize_t n;
-        do {
+        do 
+        {
             n = recv(fd, block->data, sizeof(block->data), 0);
-        } while (n < 0 && errno == EINTR);
+        }
+        while (n < 0 && errno == EINTR);
 
         if (n <= 0) {
             free(block);

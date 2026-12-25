@@ -8,8 +8,8 @@
 
 #include "cache.h"
 
-static cache_entry_t *cache = NULL;
-static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+cache_entry_t *cache = NULL;
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 
 
 cache_entry_t *cache_get(const http_request_t *request)
